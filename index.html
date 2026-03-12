@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOAT Football Memory</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#0f172a;
+color:white;
+display:flex;
+flex-direction:column;
+align-items:center;
+margin:0;
+}
+
+h1{
+color:#00ff88;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+width:600px;
+margin:20px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(6,1fr);
+gap:10px;
+width:600px;
+}
+
+.card{
+width:90px;
+height:90px;
+position:relative;
+transform-style:preserve-3d;
+transition:0.6s;
+cursor:pointer;
+}
+
+.card.flip{
+transform:rotateY(180deg);
+}
+
+.front,.back{
+position:absolute;
+width:100%;
+height:100%;
+backface-visibility:hidden;
+border-radius:10px;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.front{
+background:#1e293b;
+font-size:30px;
+}
+
+.back{
+background:#111;
+transform:rotateY(180deg);
+}
+
+.back img{
+width:80px;
+height:80px;
+border-radius:50%;
+object-fit:cover;
+}
+
+.overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:black;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+.hidden{
+display:none;
+}
+
+button{
+padding:15px 40px;
+font-size:18px;
+background:#00ff88;
+border:none;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div>Time: <span id="time">120</span></div>
+<div>Moves: <span id="moves">0</span>/60</div>
+</header>
+
+<h1>GOAT Memory</h1>
+
+<div class="grid" id="grid"></div>
+
+<div class="overlay" id="start">
+<h2>Football Memory</h2>
+<button onclick="startGame()">Start Game</button>
+</div>
+
+<div class="overlay hidden" id="win">
+<h2>GOAT MEMORY 🐐</h2>
+<button onclick="restart()">Play Again</button>
+</div>
+
+<div class="overlay hidden" id="lose">
+<h2>YOU ARE COOKED 🔥</h2>
+<button onclick="restart()">Try Again</button>
+</div>
+
+<script>
+
+const players = [
+
+{img:"images/ronaldo.jpg"},
+{img:"images/messi.jpg"},
+{img:"images/mbappe.jpg"},
+{img:"images/neymar.jpg"},
+{img:"images/haaland.jpg"},
+{img:"images/debruyne.jpg"},
+{img:"images/modric.jpg"},
+{img:"images/vinicius.jpg"},
+{img:"images/salah.jpg"},
+{img:"images/bellingham.jpg"},
+{img:"images/lewandowski.jpg"},
+{img:"images/kane.jpg"},
+{img:"images/griezmann.jpg"},
+{img:"images/benzema.jpg"},
+{img:"images/foden.jpg"},
+{img:"images/saka.jpg"},
+{img:"images/pedri.jpg"},
+{img:"images/musiala.jpg"}
+
+];
+
+let cards=[];
+let flipped=[];
+let matched=0;
+let moves=0;
+let time=120;
+let timer;
+
+const grid=document.getElementById("grid");
+
+function startGame(){
+
+document.getElementById("start").classList.add("hidden");
+
+cards=[...players,...players];
+
+cards.sort(()=>0.5-Math.random());
+
+cards.forEach((p,i)=>{
+
+let card=document.createElement("div");
+card.className="card";
+card.dataset.img=p.img;
+
+card.innerHTML=`
+<div class="front">⚽</div>
+<div class="back">
+<img src="${p.img}">
+</div>
+`;
+
+card.onclick=flip;
+
+grid.appendChild(card);
+
+});
+
+timer=setInterval(()=>{
+time--;
+document.getElementById("time").textContent=time;
+
+if(time<=0) loseGame();
+
+},1000);
+
+}
+
+function flip(){
+
+if(flipped.length==2) return;
+
+this.classList.add("flip");
+
+flipped.push(this);
+
+if(flipped.length==2){
+
+moves++;
+document.getElementById("moves").textContent=moves;
+
+if(flipped[0].dataset.img===flipped[1].dataset.img){
+
+matched++;
+flipped=[];
+
+if(matched===18) winGame();
+
+}else{
+
+setTimeout(()=>{
+flipped.forEach(c=>c.classList.remove("flip"));
+flipped=[];
+},800);
+
+}
+
+if(moves>=60) loseGame();
+
+}
+
+}
+
+function winGame(){
+
+clearInterval(timer);
+document.getElementById("win").classList.remove("hidden");
+
+}
+
+function loseGame(){
+
+clearInterval(timer);
+document.getElementById("lose").classList.remove("hidden");
+
+}
+
+function restart(){
+
+location.reload();
+
+}
+
+</script>
+
+</body>
+</html>
